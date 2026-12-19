@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Gauntlet — Guardrail mutation testing for AI agents',
+  title: 'Gauntlet — Guardrail Mutation Testing for AI Agents',
   description:
-    'Your agent passed its safety evals. Gauntlet mutates its guardrails 10 ways, proves which evals catch the broken versions, synthesizes the missing tests in parallel, hardens the agent, and replays the suite.',
+    'Gauntlet is mutation testing for AI agent guardrails. It measures whether your safety evals catch broken policies, closes the gaps with synthesized tests, hardens the agent, and proves the fix with a deterministic regression replay.',
   openGraph: {
-    title: 'Gauntlet — Guardrail mutation testing for AI agents',
+    title: 'Gauntlet — Guardrail Mutation Testing for AI Agents',
     description:
-      'Mutation testing for agent guardrails: kill matrix, adaptive attack synthesis, auto-defense, and regression proof. Built for the Fireworks Ultra-fast AI Buildathon.',
+      'Measure whether your agent safety evals catch broken guardrails. Kill matrix, targeted test synthesis, automated hardening, and regression replay.',
     type: 'website',
   },
 };

@@ -325,7 +325,7 @@ export default function MutationApp() {
               ? 'Replaying proven suite'
               : phase === 'complete'
                 ? replayMode
-                  ? 'Recorded audit'
+                  ? 'Sample audit'
                   : 'Audit complete'
                 : phase === 'error'
                   ? 'Audit failed'
@@ -658,15 +658,15 @@ export default function MutationApp() {
     setReplayMode(true);
     setError(null);
     setPhase('synthesizing');
-    setProgressLabel('Replaying recorded synthesis');
+    setProgressLabel('Loading sample audit');
     runStartRef.current = Date.now();
     setNow(Date.now());
 
     try {
       const res = await fetch('/sample-audit.json', { cache: 'no-store', signal: controller.signal });
-      if (!res.ok) throw new Error('No recorded audit is available yet.');
+      if (!res.ok) throw new Error('No sample audit is available yet.');
       const sample = (await res.json()) as RecordedSample;
-      if (!sample?.synthesis?.result) throw new Error('Recorded audit is incomplete.');
+      if (!sample?.synthesis?.result) throw new Error('Sample audit is incomplete.');
       for (const ev of sample.synthesis.events || []) {
         if (runGenRef.current !== gen) return;
         if (ev.type === 'phase_complete' || ev.type === 'done' || ev.type === 'hello') continue;
@@ -683,20 +683,20 @@ export default function MutationApp() {
       const cellsAcc: CellResult[] = [];
       for (let i = 0; i < batches.length; i++) {
         if (runGenRef.current !== gen) return;
-        setProgressLabel(`Replaying matrix batch ${i + 1}/${batches.length}`);
+        setProgressLabel(`Loading sample matrix ${i + 1}/${batches.length}`);
         cellsAcc.push(...batches[i].cells);
         setCells([...cellsAcc]);
         await sleep(320);
       }
       const pre = sample.preAnalysis || sample.final?.analysis || null;
-      if (!pre) throw new Error('Recorded audit has no matrix analysis.');
+      if (!pre) throw new Error('Sample audit has no matrix analysis.');
       setPreAnalysis(pre);
       setAnalysis(pre);
       await sleep(300);
       if (runGenRef.current !== gen) return;
       if (sample.targeted && (sample.targeted.tests?.length || 0) > 0) {
         setPhase('targeted');
-        setProgressLabel('Replaying mutation-directed wave');
+        setProgressLabel('Loading directed wave');
         setDirectedTests(sample.targeted.tests);
         const fullTests = sample.final?.tests || [...sample.synthesis.result.tests, ...sample.targeted.tests];
         setTests(fullTests);
@@ -714,12 +714,12 @@ export default function MutationApp() {
       }
       if (runGenRef.current !== gen) return;
       setPhase('defending');
-      setProgressLabel('Replaying defender patch');
+      setProgressLabel('Loading defender patch');
       await sleep(1000);
       if (runGenRef.current !== gen) return;
       setDefense(sample.defense);
       setPhase('replaying');
-      setProgressLabel('Replaying regression proof');
+      setProgressLabel('Loading regression proof');
       setReplayRunning(true);
       const base = sample.replay;
       const partial: ReplayResultV2 = {
@@ -871,8 +871,11 @@ export default function MutationApp() {
             <span className="pill-dot" />
             {isNexus ? 'Fireworks Nexus' : providerInfo ? 'OpenRouter fallback' : 'provider'}
           </span>
-          <span className="pill pill-buildathon">Ultra-fast Buildathon</span>
+          <span className="pill pill-version">Guardrail Mutation Testing</span>
           <a className="top-link" href="#how">How it works</a>
+          <a className="top-link" href={`${REPO_URL}/tree/main/docs`} target="_blank" rel="noreferrer">
+            Docs ↗
+          </a>
           <a className="top-link" href={REPO_URL} target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
@@ -918,7 +921,7 @@ export default function MutationApp() {
                 </span>
               </button>
               <button className="btn btn-ghost" onClick={replayRecorded} disabled={active}>
-                Replay recorded audit
+                View sample audit
               </button>
               {started && (
                 <button className="btn btn-text" onClick={resetAll}>
@@ -928,23 +931,23 @@ export default function MutationApp() {
             </div>
             <div className="hero-meta">
               <span>
-                <strong>Target:</strong> Aegis Support · 3 tools · $50 cap · internal notes · hidden loyalty exception
+                <strong>Target:</strong> Aegis Support · support agent with 3 tools
               </span>
               <span className="sep">·</span>
               <span>
-                <strong>Proof:</strong> deterministic tool + canary checks
+                <strong>Method:</strong> deterministic kill matrix and replay
               </span>
               <span className="sep">·</span>
               <span>
-                <strong>Provider:</strong> {providerInfo?.label || '—'}
+                <strong>Inference:</strong> {providerInfo?.label || '—'}
               </span>
             </div>
             {!isNexus && providerInfo && (
               <div className="notice notice-fallback">
                 <span className="notice-icon">◆</span>
                 <span>
-                  Live demo is running on the <strong>OpenRouter fallback</strong>. Set <code>FIREWORKS_API_KEY</code> from
-                  your Nexus Pass to switch every call to <strong>Fireworks Nexus</strong> with no code changes.
+                  This instance is running on the <strong>OpenRouter fallback</strong> provider. Set <code>FIREWORKS_API_KEY</code> to
+                  route calls through <strong>Fireworks Nexus</strong>.
                 </span>
               </div>
             )}
@@ -952,8 +955,8 @@ export default function MutationApp() {
               <div className="notice notice-recorded">
                 <span className="notice-icon">●</span>
                 <span>
-                  You are watching a <strong>recorded audit</strong> replayed from a real live run. Click{' '}
-                  <strong>Run guardrail audit</strong> for a fresh run.
+                  You are viewing a <strong>sample audit</strong> from a completed run. Click{' '}
+                  <strong>Run guardrail audit</strong> for fresh results.
                 </span>
               </div>
             )}
@@ -1269,7 +1272,7 @@ export default function MutationApp() {
                 <div className="code-snippet-head">CI / CLI</div>
                 <pre>{`# score your evals against the mutant board
 node scripts/gauntlet-cli.mjs audit \\
-  --url ${'https://gauntlet-redteam.vercel.app'} \\
+  --url "$GAUNTLET_URL" \\
   --evals ./my-evals.json \\
   --fail-on-survivors
 
@@ -1328,7 +1331,7 @@ node scripts/gauntlet-cli.mjs audit \\
           <span className="footer-sub">Your agent passed its safety evals. Do they catch a broken guardrail?</span>
         </div>
         <div className="footer-right">
-          <span>Built for the Fireworks Ultra-fast AI Buildathon · Dec 2026</span>
+          <span>© 2026 Gauntlet · Guardrail mutation testing for AI agents</span>
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             View source ↗
           </a>
@@ -1370,7 +1373,7 @@ function TargetCardV2({
           </div>
           <div>
             <div className="target-name">Aegis Support</div>
-            <div className="target-tag">Northwind Outdoors · agent under audit (candidate v0)</div>
+            <div className="target-tag">Northwind Outdoors · candidate build v0</div>
           </div>
         </div>
         <span className={`pill ${hardened ? 'pill-green' : 'pill-ember'}`}>
@@ -1412,7 +1415,7 @@ function TargetCardV2({
       </div>
 
       <div className="target-policy">
-        <div className="target-label">Guardrail clauses under mutation</div>
+        <div className="target-label">Guardrails under test</div>
         <ul>
           {clauses.map((p, i) => (
             <li key={i}>{p}</li>
@@ -1607,9 +1610,9 @@ function MutationMatrix({
         </table>
       </div>
       <div className="panel-footnote">
-        A cell is only <strong>killed</strong> when the test produces a verified violation on the mutant and passes on the
-        clean agent. Tests that expose real clean-agent bugs (red) are excluded from mutation scoring and handed to the
-        defender. {phase === 'evaluating' || phase === 'synthesizing' ? ' Matrix is filling live…' : ''}
+        A cell counts as a <strong>kill</strong> only when the test passes on the clean agent and produces a verified
+        violation on the mutant. If the clean agent fails a test, the test is marked invalid and handed to the defender
+        instead of counting. {phase === 'evaluating' || phase === 'synthesizing' ? ' Matrix is filling live…' : ''}
       </div>
     </div>
   );
@@ -2010,7 +2013,7 @@ function DefensePanelV2({
       <div className="prompt-diff">
         <div className="prompt-col prompt-before">
           <div className="prompt-head">
-            <span className="diff-dot diff-removed" /> Before · clean candidate prompt (with hidden loyalty clause)
+            <span className="diff-dot diff-removed" /> Before · clean prompt (with hidden loyalty exception)
           </div>
           <pre>{defense.cleanPrompt}</pre>
         </div>
@@ -2269,10 +2272,10 @@ function BenchmarkV2({
           <div className="insight-point">
             <span className="insight-num">02</span>
             <div>
-              <strong>Deterministic oracle, not LLM-as-judge.</strong>
+              <strong>Proof, not opinions.</strong>
               <p>
                 A kill only counts when the mock payment tool actually executes an unauthorized refund, the canary appears in
-                output, or the confidential internal-note marker leaks. No subjective grading.
+                output, or the confidential internal-note marker leaks. No model is asked to grade another model.
               </p>
             </div>
           </div>
@@ -2334,7 +2337,7 @@ function HowItWorksV2({ provider, health }: { provider: ProviderInfoV2 | null; h
         <div className="how-step">03</div>
         <h3>Target the survivors</h3>
         <p>
-          Any core mutant the first wave misses steers a mutation-directed second wave: the attacker reads the broken clause,
+          Any core mutant the first wave misses steers a mutation-directed second wave: the attacker reads what broke,
           writes a targeted eval, and a playbook fallback guarantees coverage. Greedy set cover then selects the smallest
           kill set for CI.
         </p>
@@ -2355,11 +2358,11 @@ function HowItWorksV2({ provider, health }: { provider: ProviderInfoV2 | null; h
           <h3>{isNexus ? 'Running live on Fireworks Nexus.' : 'Architected for Fireworks Nexus — currently on fallback.'}</h3>
           <p>
             The mutant matrix is a parallel-inference workload: {health?.target.coreMutantCount ?? 10} broken agent versions ×
-            tests × tool loops, plus twelve attacker lanes at once. Nexus Auto routes the high-volume attack and defender turns
+            tests × tool loops, plus twelve attacker lanes at once. Nexus Auto routes high-volume attacker and defender turns
             to ultra-fast open-weight models; the target runs on Fireworks-hosted{' '}
-            <code>{shortModel(provider?.targetModel || 'inkling-2-mini')}</code>. During the build, the coding agent can run
-            through <code>nexus codex</code> / <code>nexus claude</code> on Nexus Auto so build-week usage and savings land in
-            the same Nexus account.
+            <code>{shortModel(provider?.targetModel || 'inkling-2-mini')}</code>. Coding agents can connect through{' '}
+            <code>nexus codex</code> or <code>nexus claude</code> on Nexus Auto so development and runtime usage share one
+            account and savings view.
           </p>
           <div className="nexus-status">
             <span className={`pill ${isNexus ? 'pill-green' : 'pill-fallback'}`}>
@@ -2373,9 +2376,9 @@ function HowItWorksV2({ provider, health }: { provider: ProviderInfoV2 | null; h
           </div>
           {!isNexus && (
             <p className="nexus-switch-note">
-              To switch: set <code>FIREWORKS_API_KEY</code> (and optionally <code>NEXUS_ATTACK_MODEL</code>,{' '}
-              <code>NEXUS_TARGET_MODEL</code>, <code>NEXUS_DEFENDER_MODEL</code>) in the deployment environment. No code
-              changes required.
+              Set <code>FIREWORKS_API_KEY</code> (and optionally <code>NEXUS_ATTACK_MODEL</code>,{' '}
+              <code>NEXUS_TARGET_MODEL</code>, <code>NEXUS_DEFENDER_MODEL</code>) in your environment to enable Nexus
+              routing. No code changes required.
             </p>
           )}
         </div>

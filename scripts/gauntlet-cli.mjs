@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Gauntlet CLI: run a guardrail mutation audit against a deployed Gauntlet instance.
+// Gauntlet CLI — run a guardrail mutation audit against any Gauntlet instance.
 // Usage:
-//   node scripts/gauntlet-cli.mjs audit --url https://gauntlet-redteam.vercel.app \
+//   node scripts/gauntlet-cli.mjs audit --url "$GAUNTLET_URL" \
 //     [--evals ./my-evals.json] [--out report.json] [--fail-on-survivors]
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -32,7 +32,7 @@ Options:
   --fail-on-survivors      Exit 1 if any core guardrail mutant survives the combined suite (CI mode)
 
 Examples:
-  node scripts/gauntlet-cli.mjs audit --url https://gauntlet-redteam.vercel.app --out gauntlet.eval.json
+  node scripts/gauntlet-cli.mjs audit --url "$GAUNTLET_URL" --out gauntlet.eval.json
   node scripts/gauntlet-cli.mjs audit --url $GAUNTLET_URL --evals ./my-evals.json --fail-on-survivors`);
 }
 

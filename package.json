@@ -1,6 +1,6 @@
 {
   "name": "gauntlet",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -24,5 +24,8 @@
     "tsx": "^4.23.16",
     "typescript": "^5"
   },
-  "description": "Guardrail mutation testing for AI agents \u2014 kill matrix, adaptive attack synthesis, auto-defense, and regression replay."
+  "description": "Guardrail mutation testing for AI agents. Measure whether safety evals catch broken guardrails, synthesize missing tests, harden the agent, and replay the suite.",
+  "engines": {
+    "node": ">=22"
+  }
 }

@@ -583,7 +583,7 @@ export function getProviderInfoV2(): ProviderInfoV2 {
       targetModel: process.env.OPENROUTER_TARGET_MODEL || 'google/gemma-3-12b-it',
       defenderModel: process.env.OPENROUTER_DEFENDER_MODEL || 'deepseek/deepseek-v4.1-flash-1214',
       notes:
-        'Live demo is running on the OpenRouter fallback provider. Set FIREWORKS_API_KEY (Nexus Pass) to switch every call to Fireworks Nexus with no code changes.',
+        'This instance is running on the OpenRouter fallback provider. Set FIREWORKS_API_KEY to route calls through Fireworks Nexus.',
     };
   }
   return {
@@ -594,7 +594,7 @@ export function getProviderInfoV2(): ProviderInfoV2 {
     attackModel: '',
     targetModel: '',
     defenderModel: '',
-    notes: 'Set FIREWORKS_API_KEY (Nexus Pass) or OPENROUTER_API_KEY in the environment to run live audits.',
+    notes: 'Set FIREWORKS_API_KEY or OPENROUTER_API_KEY in the environment to run audits.',
   };
 }
 

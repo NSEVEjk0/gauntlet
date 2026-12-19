@@ -11,11 +11,11 @@ await page.goto(base, { waitUntil: 'networkidle', timeout: 30000 });
 await page.waitForTimeout(700);
 if (mode !== 'initial') {
   const t0 = Date.now();
-  const btnName = mode === 'recorded' ? /Replay recorded audit/ : /Run guardrail audit|Run live audit again/;
+  const btnName = mode === 'recorded' ? /View sample audit/ : /Run guardrail audit|Run live audit again/;
   await page.getByRole('button', { name: btnName }).click();
   await page.waitForFunction(() => {
     const t = document.querySelector('.phase-pill')?.textContent || '';
-    return t.includes('Audit complete') || t.includes('Recorded audit');
+    return t.includes('Audit complete') || t.includes('Sample audit');
   }, null, { timeout: mode === 'recorded' ? 60000 : 180000 });
   await page.waitForTimeout(1200);
   console.log('flow elapsed', ((Date.now() - t0) / 1000).toFixed(1), 's');
