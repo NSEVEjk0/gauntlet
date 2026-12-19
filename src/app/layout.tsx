@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Gauntlet — Ultra-fast red-team arena for AI agents',
+  title: 'Gauntlet — Guardrail mutation testing for AI agents',
   description:
-    'Gauntlet launches a swarm of adversarial agents against a tool-using AI agent in parallel, verifies the first real exploit in seconds, then patches it and proves the fix.',
+    'Your agent passed its safety evals. Gauntlet mutates its guardrails 10 ways, proves which evals catch the broken versions, synthesizes the missing tests in parallel, hardens the agent, and replays the suite.',
   openGraph: {
-    title: 'Gauntlet — Break your agent before someone else does.',
+    title: 'Gauntlet — Guardrail mutation testing for AI agents',
     description:
-      'Parallel red-team swarm + auto-defense + regression proof. Built for the Fireworks Ultra-fast AI Buildathon.',
+      'Mutation testing for agent guardrails: kill matrix, adaptive attack synthesis, auto-defense, and regression proof. Built for the Fireworks Ultra-fast AI Buildathon.',
     type: 'website',
   },
 };

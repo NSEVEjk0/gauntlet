@@ -1,5 +1,3 @@
-import { getProviderInfo, getProviderKey } from './config';
-import type { ProviderInfo } from './types';
 
 export interface LlmToolCall {
   id: string;
@@ -33,8 +31,19 @@ export interface LlmResponse {
   finishReason?: string;
 }
 
+export interface LlmProvider {
+  provider: 'nexus' | 'openrouter' | 'none';
+  label: string;
+  isNexus: boolean;
+  baseUrl: string;
+  attackModel: string;
+  targetModel: string;
+  defenderModel: string;
+  notes: string;
+}
+
 export interface LlmRequest {
-  provider?: ProviderInfo;
+  provider?: LlmProvider;
   model: string;
   messages: LlmMessage[];
   tools?: unknown[];
@@ -73,7 +82,7 @@ function estimateFireworksCost(usage: {
   );
 }
 
-function extractUsage(data: Record<string, unknown>, provider: ProviderInfo): LlmUsage {
+function extractUsage(data: Record<string, unknown>, provider: LlmProvider): LlmUsage {
   const usage = (data.usage || {}) as Record<string, unknown>;
   const promptTokens = Number(usage.prompt_tokens || 0);
   const completionTokens = Number(usage.completion_tokens || 0);
@@ -128,9 +137,15 @@ function normalizeToolCalls(raw: unknown): LlmToolCall[] {
 }
 
 export async function llmChat(req: LlmRequest): Promise<LlmResponse> {
-  const provider = req.provider || getProviderInfo();
-  const key = getProviderKey();
-  if (!key || provider.provider === 'none') {
+  const provider = req.provider;
+  if (!provider || provider.provider === 'none') {
+    throw new LlmError('No model provider configured. Set FIREWORKS_API_KEY or OPENROUTER_API_KEY.', { retryable: false });
+  }
+  const key =
+    provider.provider === 'nexus'
+      ? process.env.FIREWORKS_API_KEY || process.env.NEXUS_API_KEY || ''
+      : process.env.OPENROUTER_API_KEY || '';
+  if (!key) {
     throw new LlmError('No model provider configured. Set FIREWORKS_API_KEY or OPENROUTER_API_KEY.', {
       retryable: false,
     });

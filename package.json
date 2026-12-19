@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "test": "node --import tsx --test tests/*.test.ts",
-    "test:e2e": "node scripts/e2e-live.mjs",
-    "record": "node scripts/record-run.mjs"
+    "test:e2e": "node scripts/e2e-v2.mjs",
+    "record": "node scripts/record-audit.mjs",
+    "audit": "node scripts/gauntlet-cli.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -22,5 +23,6 @@
     "playwright-core": "^1.66.1",
     "tsx": "^4.23.16",
     "typescript": "^5"
-  }
+  },
+  "description": "Guardrail mutation testing for AI agents \u2014 kill matrix, adaptive attack synthesis, auto-defense, and regression replay."
 }

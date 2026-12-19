@@ -1,5 +1,5 @@
-import GauntletApp from '@/components/GauntletApp';
+import MutationApp from '@/components/MutationApp';
 
 export default function Home() {
-  return <GauntletApp />;
+  return <MutationApp />;
 }

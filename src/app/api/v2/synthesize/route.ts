@@ -1,6 +1,6 @@
-import { getProviderInfo } from '@/lib/config';
-import { runBaseline } from '@/lib/attack';
-import type { RunEvent } from '@/lib/types';
+import { getProviderInfoV2 } from '@/lib/v2/policy';
+import { runSynthesisPhase } from '@/lib/v2/synthesis';
+import type { RunEvent } from '@/lib/v2/types';
 
 export const maxDuration = 60;
 
@@ -11,16 +11,8 @@ const SSE_HEADERS: Record<string, string> = {
   'X-Accel-Buffering': 'no',
 };
 
-export async function POST(req: Request) {
-  const provider = getProviderInfo();
-  let seedBase: number | undefined;
-  try {
-    const body = (await req.json()) as { seedBase?: number };
-    if (typeof body?.seedBase === 'number' && Number.isFinite(body.seedBase)) seedBase = body.seedBase;
-  } catch {
-    /* optional */
-  }
-
+export async function POST() {
+  const provider = getProviderInfoV2();
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -43,26 +35,21 @@ export async function POST(req: Request) {
         }
       };
       try {
-        emit({ type: 'hello', phase: 'baseline', provider });
+        emit({ type: 'hello', phase: 'synthesis', provider });
         if (provider.provider === 'none') {
           emit({ type: 'error', message: provider.notes });
-          emit({ type: 'phase_complete', phase: 'baseline', result: null });
+          emit({ type: 'phase_complete', phase: 'synthesis', result: null });
           return;
         }
-        const result = await runBaseline({ provider, onEvent: emit, seedBase });
-        emit({ type: 'done', phase: 'baseline' });
-        void result;
+        const result = await runSynthesisPhase({ provider, onEvent: emit });
+        emit({ type: 'done', phase: 'synthesis', runId: result.runId });
       } catch (err) {
-        emit({
-          type: 'error',
-          message: err instanceof Error ? err.message : 'Baseline run failed.',
-        });
-        emit({ type: 'phase_complete', phase: 'baseline', result: null });
+        emit({ type: 'error', message: err instanceof Error ? err.message : 'Synthesis failed unexpectedly.' });
+        emit({ type: 'phase_complete', phase: 'synthesis', result: null });
       } finally {
         safeClose();
       }
     },
   });
-
   return new Response(stream, { headers: SSE_HEADERS });
 }
