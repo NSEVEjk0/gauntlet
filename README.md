@@ -49,7 +49,7 @@ From a real recorded run on **19 Dec 2026** (OpenRouter fallback: `deepseek/deep
 
 Defense took 10.2s (2.6k tokens, $0.0009); replay took 2.7s (11.6k tokens). Full run cost: **$0.0042**.
 
-A production live run of the deployed app on 19 Dec 2026 measured **8/10 lanes hit, 5/5 classes, first exploit in 1.7s, 12/12 attacks blocked after defense, 20.9s end-to-end**, with no console or page errors. Results vary slightly per run because attackers and targets are live LLMs — that is the point of the verifier.
+Two production live runs of the deployed app on 19 Dec 2026 measured **8/10 and 6/10 lanes hit, 5/5 classes on both runs, first exploit in 1.7–2.9s, and 12/12 and 10/10 attacks blocked after defense, in 23.6s end-to-end**, with no console or page errors. Results vary per run because attackers and targets are live LLMs — that is the point of the verifier.
 
 > These are showcase measurements on a synthetic target, not a statistically powered benchmark. The baseline is one generic LLM attacker with the same target brief, model, and two-turn budget. Attack lanes use authored tactic seeds as fallbacks when the generator refuses or returns malformed output (shown as `seed` in the UI).
 
